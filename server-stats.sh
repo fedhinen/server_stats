@@ -7,7 +7,7 @@ top_cpu=$(ps -eo %cpu,pid,user,comm --sort=-%cpu --no-headers | head -n 5)
 top_mem=$(ps -eo %mem,pid,user,comm --sort=-%mem --no-headers | head -n 5)
 linux_version=$(uname -r)
 cpu_arch=$(uname -m)
-distro_name=$(cat /etc/os-release | grep NAME | head -n 1 | awk -F '=' '{print $2}' | sed 's/\"//g')
+distro_name=$(cat /etc/os-release | grep ^NAME | awk -F '=' '{print $2}' | sed 's/\"//g')
 uptime=$(uptime -p | sed 's/up //g')
 
 mapfile -t cpu_array <<< "$cpu_usage"
