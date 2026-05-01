@@ -1,18 +1,27 @@
 #!/bin/bash
 
-cpu_usage=$(top -b -n 1 | grep Cpu | awk -F ' ' '{print $2} {print $4} {print $8}' | tr ' ' '\n')
-mem_usage=$(free -m | grep Mem: | awk -F ' ' '{print $2} {print $3} {print $7}')
-disk_usage=$(df -h | head -n 2 | tail -n 1 | awk -F ' ' '{print $2} {print $3} {print $4}' | sed 's/G//g')
+cpu_idle=$(top -b -n 1 | grep "Cpu(s)" | awk -F',' '{print $4}' | awk '{print $1}')
+cpu_usage=$(echo "100 - $cpu_idle" | bc)
+mem_info=$(free -m | grep Mem)
+mem_total=$(echo "$mem_info" | awk '{print $2}')
+mem_used=$(echo "$mem_info" | awk '{print $3}')
+mem_free=$(echo "$mem_info" | awk '{print $7}')
+pmem_used=$(echo "scale=2; ($mem_used / $mem_total) * 100" | bc)
+pmem_free=$(echo "scale=2; 100 - $pmem_used" | bc)
+
+disk_info=$(df -h / | tail -n 1)
+disk_total=$(echo "$disk_info" | awk '{print $2}' | sed 's/G//')
+disk_used=$(echo "$disk_info" | awk '{print $3}' | sed 's/G//')
+pdisk_used=$(echo "scale=2; ($disk_used / $disk_total) * 100" | bc)
+pdisk_free=$(echo "scale=2; 100 - $pdisk_used" | bc)
+
 top_cpu=$(ps -eo pcpu,pid,user,comm --no-headers | sort -rn | head -n 5)
 top_mem=$(ps -eo pmem,pid,user,comm --no-headers | sort -rn | head -n 5)
+
 linux_version=$(uname -r)
 cpu_arch=$(uname -m)
 distro_name=$(cat /etc/os-release | grep ^NAME | awk -F '=' '{print $2}' | sed 's/\"//g')
 uptime=$(uptime -p | sed 's/up //g')
-
-mapfile -t cpu_array <<< "$cpu_usage"
-mapfile -t mem_array <<< "$mem_usage"
-mapfile -t disk_array <<< "$disk_usage"
 
 echo "[-] System stats"
 
@@ -23,9 +32,7 @@ echo "Uptime: ${uptime}"
 
 echo -e "\n"
 echo "[-] CPU usage"
-echo "CPU: ${cpu_array[0]}% user: ${cpu_array[1]}% idle: ${cpu_array[2]}%"
-pmem_used=$(echo "scale=2; (${mem_array[1]} / ${mem_array[0]}) * 100" | bc)
-pmem_free=$(echo "scale=2; 100 - ${pmem_used}" | bc)
+echo "Total CPU usage: ${cpu_usage}%"
 
 echo -e "\n"
 echo "[-] Memory usage"
@@ -33,8 +40,6 @@ echo "Memory: ${pmem_used}% used, ${pmem_free}% free"
 
 echo -e "\n"
 echo "[-] Disk usage"
-pdisk_used=$(echo "scale=2; (${disk_array[1]} / ${disk_array[0]}) * 100" | bc)
-pdisk_free=$(echo "scale=2; 100 - ${pdisk_used}" | bc)
 echo "Disk: ${pdisk_used}% used, ${pdisk_free}% free"
 
 echo -e "\n"
