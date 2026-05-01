@@ -39,20 +39,22 @@ echo "Disk: ${pdisk_used}% used, ${pdisk_free}% free"
 
 echo -e "\n"
 echo "[-] Top CPU usage"
-echo "$top_cpu" | while read line; do
-    proc_info=$(echo "$line" | awk -F ' ' '{print $4}')
-    proc_pid=$(echo "$line" | awk -F ' ' '{print $2}')
-    proc_pcpu=$(echo "$line" | awk -F ' ' '{print $1}')
+while read line; do
+    proc_pcpu=$(echo "$line" | awk '{print $1}')
+    proc_pid=$(echo "$line" | awk '{print $2}')
+    proc_user=$(echo "$line" | awk '{print $3}')
+    proc_info=$(echo "$line" | awk '{print $4}')
 
-    echo "[+] Process: ${proc_info} (pid: ${proc_pid}) (cpu: ${proc_pcpu}%)"
-done
+    echo "[+] Process: ${proc_info} (pid: ${proc_pid}) (user: ${proc_user}) (cpu: ${proc_pcpu}%)"
+done <<< "$top_cpu"
 
 echo -e "\n"
 echo "[-] Top memory usage"
-echo "$top_mem" | while read line; do
-    proc_info=$(echo "$line" | awk -F ' ' '{print $4}')
-    proc_pid=$(echo "$line" | awk -F ' ' '{print $2}')
-    proc_pmem=$(echo "$line" | awk -F ' ' '{print $1}')
+while read line; do
+    proc_pmem=$(echo "$line" | awk '{print $1}')
+    proc_pid=$(echo "$line" | awk '{print $2}')
+    proc_user=$(echo "$line" | awk '{print $3}')
+    proc_info=$(echo "$line" | awk '{print $4}')
 
-    echo "[+] Process: ${proc_info} (pid: ${proc_pid}) (mem: ${proc_pmem}%)"
-done
+    echo "[+] Process: ${proc_info} (pid: ${proc_pid}) (user: ${proc_user}) (mem: ${proc_pmem}%)"
+done <<< "$top_mem"
