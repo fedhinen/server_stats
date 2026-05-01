@@ -13,5 +13,46 @@ uptime=$(uptime -p | sed 's/up //g')
 mapfile -t cpu_array <<< "$cpu_usage"
 mapfile -t mem_array <<< "$mem_usage"
 mapfile -t disk_array <<< "$disk_usage"
-mapfile -t top_cpu_arr <<< "$top_cpu"
-mapfile -t top_mem_arr <<< "$top_mem"
+
+echo "[-] System stats"
+
+echo "Distribution: ${distro_name}"
+echo "Linux version: ${linux_version}"
+echo "CPU architecture: ${cpu_arch}"
+echo "Uptime: ${uptime}"
+
+echo -e "\n"
+echo "[-] CPU usage"
+echo "CPU: ${cpu_array[0]}% user: ${cpu_array[1]}% idle: ${cpu_array[2]}%"
+pmem_used=$(echo "scale=2; (${mem_array[1]} / ${mem_array[0]}) * 100" | bc)
+pmem_free=$(echo "scale=2; 100 - ${pmem_used}" | bc)
+
+echo -e "\n"
+echo "[-] Memory usage"
+echo "Memory: ${pmem_used}% used, ${pmem_free}% free"
+
+echo -e "\n"
+echo "[-] Disk usage"
+pdisk_used=$(echo "scale=2; (${disk_array[1]} / ${disk_array[0]}) * 100" | bc)
+pdisk_free=$(echo "scale=2; 100 - ${pdisk_used}" | bc)
+echo "Disk: ${pdisk_used}% used, ${pdisk_free}% free"
+
+echo -e "\n"
+echo "[-] Top CPU usage"
+echo "$top_cpu" | while read line; do
+    proc_info=$(echo "$line" | awk -F ' ' '{print $4}')
+    proc_pid=$(echo "$line" | awk -F ' ' '{print $2}')
+    proc_pcpu=$(echo "$line" | awk -F ' ' '{print $1}')
+
+    echo "[+] Process: ${proc_info} (pid: ${proc_pid}) (cpu: ${proc_pcpu}%)"
+done
+
+echo -e "\n"
+echo "[-] Top memory usage"
+echo "$top_mem" | while read line; do
+    proc_info=$(echo "$line" | awk -F ' ' '{print $4}')
+    proc_pid=$(echo "$line" | awk -F ' ' '{print $2}')
+    proc_pmem=$(echo "$line" | awk -F ' ' '{print $1}')
+
+    echo "[+] Process: ${proc_info} (pid: ${proc_pid}) (mem: ${proc_pmem}%)"
+done
